@@ -214,4 +214,4 @@ deployment.apps "controller" deleted
 configmap "config" deleted
 [root@m-k8s ~]#
 
-### 3.1 쿠버네티스 구성 요소 확인
+### [[3.1 쿠버네티스 구성 요소 확인]]

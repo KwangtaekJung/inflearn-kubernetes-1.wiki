@@ -99,7 +99,7 @@ kubernetes     ClusterIP   10.96.0.1       <none>        443/TCP        44h
 nginx          NodePort    10.110.161.12   <none>        80:32300/TCP   36h
 [root@m-k8s ~]#
 
-### 외부로 노출하는 더 좋은 방법인 로드 밸런서
+### 2.4 외부로 노출하는 더 좋은 방법인 로드 밸런서
 [root@m-k8s ~]# kubectl apply -f ~/_Lecture_k8s_starter.kit/ch2/2.4/metallb.yaml
 namespace/metallb-system created
 podsecuritypolicy.policy/speaker created
@@ -139,3 +139,79 @@ deploy-nginx-8458f6dbbb-7hff9   1/1     Running             0          12m
 deploy-nginx-8458f6dbbb-jcd28   1/1     Running             0          16m
 nginx                           1/1     Running             1          37h
 [root@m-k8s ~]# 
+
+[root@m-k8s ~]# kubectl get services
+NAME           TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+deploy-nginx   NodePort    10.100.120.21   <none>        80:30341/TCP   64m
+kubernetes     ClusterIP   10.96.0.1       <none>        443/TCP        45h
+nginx          NodePort    10.110.161.12   <none>        80:32300/TCP   38h
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl expose deployment chk-hn --type=LoadBalancer --port=80
+service/chk-hn exposed
+[root@m-k8s ~]# kubectl get services
+NAME           TYPE           CLUSTER-IP      EXTERNAL-IP    PORT(S)        AGE
+chk-hn         LoadBalancer   10.106.25.209   192.168.1.11   80:31507/TCP   7s
+deploy-nginx   NodePort       10.100.120.21   <none>         80:30341/TCP   65m
+kubernetes     ClusterIP      10.96.0.1       <none>         443/TCP        45h
+nginx          NodePort       10.110.161.12   <none>         80:32300/TCP   38h
+[root@m-k8s ~]#
+
+### 2.5 배포한 것들 삭제하기
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl get services
+NAME           TYPE           CLUSTER-IP      EXTERNAL-IP    PORT(S)        AGE
+chk-hn         LoadBalancer   10.106.25.209   192.168.1.11   80:31507/TCP   18m
+deploy-nginx   NodePort       10.100.120.21   <none>         80:30341/TCP   83m
+kubernetes     ClusterIP      10.96.0.1       <none>         443/TCP        46h
+nginx          NodePort       10.110.161.12   <none>         80:32300/TCP   38h
+[root@m-k8s ~]#
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl delete service chk-hn
+service "chk-hn" deleted
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl delete service deploy-nginx
+service "deploy-nginx" deleted
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl delete service nginx
+service "nginx" deleted
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl get services
+NAME         TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   46h
+[root@m-k8s ~]#
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl get deployment
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+chk-hn         3/3     3            3           76m
+deploy-nginx   3/3     3            3           91m
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl delete deployment chk-hn
+deployment.apps "chk-hn" deleted
+[root@m-k8s ~]# kubectl delete deployment deploy-nginx
+deployment.apps "deploy-nginx" deleted
+[root@m-k8s ~]# kubectl get pods
+NAME                            READY   STATUS        RESTARTS   AGE
+deploy-nginx-8458f6dbbb-jcd28   0/1     Terminating   0          93m
+nginx                           1/1     Running       1          38h
+[root@m-k8s ~]# kubectl delete pod nginx
+pod "nginx" deleted
+[root@m-k8s ~]# kubectl get pods
+No resources found in default namespace.
+[root@m-k8s ~]#
+[root@m-k8s ~]# kubectl delete -f ~/_Lecture_k8s_starter.kit/ch2/2.4/metallb.yaml
+namespace "metallb-system" deleted
+podsecuritypolicy.policy "speaker" deleted
+serviceaccount "controller" deleted
+serviceaccount "speaker" deleted
+clusterrole.rbac.authorization.k8s.io "metallb-system:controller" deleted
+clusterrole.rbac.authorization.k8s.io "metallb-system:speaker" deleted
+role.rbac.authorization.k8s.io "config-watcher" deleted
+clusterrolebinding.rbac.authorization.k8s.io "metallb-system:controller" deleted
+clusterrolebinding.rbac.authorization.k8s.io "metallb-system:speaker" deleted
+rolebinding.rbac.authorization.k8s.io "config-watcher" deleted
+daemonset.apps "speaker" deleted
+deployment.apps "controller" deleted
+configmap "config" deleted
+[root@m-k8s ~]#
+
+### 3.1 쿠버네티스 구성 요소 확인

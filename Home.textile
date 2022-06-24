@@ -1,5 +1,7 @@
 # 그림으로 배우는 쿠버네티스
 
+### [[1. 쿠버네티스 환경 구성]]
+### [[2. 배포를 통한 쿠버네티스 체험]]
 Using username "root".
 root@127.0.0.1's password:
 [root@m-k8s ~]# kubectl get nodes
@@ -214,4 +216,4 @@ deployment.apps "controller" deleted
 configmap "config" deleted
 [root@m-k8s ~]#
 
-### [[3.1 쿠버네티스 구성 요소 확인]]
+### [[3. 쿠버네티스 인사이드]]
